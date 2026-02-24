@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FitTrack - Hard Workout Program</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+
+    <style>
+        /* --- 1. Global Settings --- */
+        :root {
+            --primary-dark: #243B53;
+            --primary-light: #486581;
+            --accent: #ffc107;
+            --text-dark: #102a43;
+            --bg-color: #f0f4f8;
+        }
+
+        body {
+            font-family: 'Prompt', sans-serif;
+            background-color: var(--bg-color);
+            padding-top: 70px;
+            color: var(--text-dark);
+            overflow-x: hidden;
+        }
+
+        /* --- 2. Navbar Design --- */
+        .navbar-custom {
+            background-color: #243B53 !important;
+            min-height: 70px;
+            padding: 10px 20px;
+        }
+
+        .logo-custom {
+            height: 90px;
+            width: auto;
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.3));
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .logo-custom:hover {
+            transform: translateY(-50%) scale(1.1);
+        }
+
+        .navbar-nav {
+            margin-left: 130px;
+        }
+
+        .navbar-nav .nav-link {
+            color: rgba(255, 255, 255, 0.9) !important;
+            font-weight: 500;
+            padding: 10px 20px !important;
+            border-radius: 50px;
+            transition: all 0.3s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+            margin: 0 5px;
+        }
+
+        .navbar-nav .nav-link:hover,
+        .navbar-nav .nav-item.active .nav-link {
+            background-color: #ffc107;
+            color: #243B53 !important;
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(255, 193, 7, 0.4);
+        }
+
+        .dropdown-menu {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            margin-top: 15px !important;
+            padding: 10px;
+        }
+
+        .dropdown-item {
+            border-radius: 10px;
+            padding: 10px 15px;
+            transition: all 0.2s;
+            color: #555;
+        }
+
+        .dropdown-item:hover {
+            background-color: #e3f2fd;
+            color: #243B53;
+            padding-left: 20px;
+        }
+
+        .btn-search-go {
+            border-radius: 50px;
+            border: 1px solid var(--accent);
+            color: var(--accent);
+            padding: 5px 15px;
+            margin-left: 5px;
+        }
+
+        .btn-search-go:hover {
+            background-color: var(--accent);
+            color: var(--primary-dark);
+        }
+
+        /* --- 3. Hero Section --- */
+        .hero-section {
+            background-color: var(--primary-light);
+            color: white;
+            padding: 60px 0 50px;
+            text-align: center;
+            border-radius: 0 0 50px 50px;
+            margin-bottom: 50px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .hero-badge {
+            background-color: #ff5757;
+            color: var(--primary-dark);
+            font-weight: 700;
+            font-size: 0.9rem;
+            padding: 5px 20px;
+            border-radius: 50px;
+            display: inline-block;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .hero-title {
+            font-weight: 700;
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .hero-subtitle {
+            font-weight: 300;
+            font-size: 1.1rem;
+            opacity: 0.9;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* --- 4. Exercise Card Design (Layout 3 ส่วน) --- */
+        .exercise-card {
+            background: #fff;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+            margin-bottom: 40px;
+            border: 1px solid #eee;
+            transition: 0.3s;
+            min-height: 320px;
+        }
+
+        .exercise-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        /* ส่วนที่ 1: วิดีโอ */
+        .video-wrapper {
+            background: #000;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100%;
+        }
+
+        .video-wrapper video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        /* ส่วนที่ 2: เนื้อหาตรงกลาง */
+        .content-section {
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            height: 100%;
+        }
+
+        .card-title {
+            font-weight: 700;
+            font-size: 1.4rem;
+            color: var(--primary-dark);
+            margin-bottom: 15px;
+        }
+
+        .stats-badges {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .badge-pill-custom {
+            background-color: #e3f2fd;
+            color: var(--primary-dark);
+            padding: 5px 12px;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .desc-text {
+            font-size: 0.95rem;
+            color: #555;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        /* ส่วนที่ 3: กล่องโฟกัสกล้ามเนื้อ (ขวาสุด) */
+        .muscle-section {
+            background-color: #fcfcfc;
+            border-left: 1px solid #eee;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            height: 100%;
+            text-align: center;
+        }
+
+        .muscle-label {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--primary-dark);
+            margin-bottom: 10px;
+            background: var(--accent);
+            padding: 2px 10px;
+            border-radius: 20px;
+        }
+
+        .muscle-img {
+            width: 170px;
+            height: 200px;
+            object-fit: contain;
+            margin-bottom: 10px;
+            background: #fff;
+            padding: 5px;
+            border-radius: 10%;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .muscle-list {
+            font-size: 0.9rem;
+            color: #666;
+            font-weight: 400;
+            line-height: 1.4;
+        }
+
+        /* ปุ่มเริ่มต้น */
+        .btn-start {
+            background-color: var(--accent);
+            color: var(--primary-dark);
+            border: none;
+            border-radius: 50px;
+            padding: 10px 30px;
+            font-weight: 700;
+            font-size: 1rem;
+            width: fit-content;
+            text-decoration: none;
+            transition: 0.3s;
+            box-shadow: 0 4px 10px rgba(255, 193, 7, 0.3);
+            margin-top: auto;
+        }
+
+        .btn-start:hover {
+            background-color: #e0a800;
+            color: var(--primary-dark);
+            transform: translateY(-2px);
+            text-decoration: none;
+        }
+
+        /* Section Header */
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin: 40px 0 30px;
+        }
+
+        .section-header h3 {
+            font-weight: 700;
+            color: var(--primary-dark);
+            margin: 0;
+            font-size: 1.8rem;
+        }
+
+        .section-line {
+            flex-grow: 1;
+            height: 2px;
+            background: #e0e0e0;
+        }
+
+        @media (max-width: 991px) {
+            .video-wrapper {
+                height: 250px;
+            }
+
+            .muscle-section {
+                border-left: none;
+                border-top: 1px solid #eee;
+                flex-direction: row;
+                justify-content: flex-start;
+                text-align: left;
+            }
+
+            .muscle-img {
+                margin-right: 15px;
+                margin-bottom: 0;
+            }
+
+            .muscle-label {
+                display: none;
+            }
+        }
+
+        /* Footer & Back to Top */
+        .footer-custom {
+            background-color: #243B53;
+            color: #ffffff;
+            margin-top: 50px;
+            border-top: 5px solid #ffc107;
+        }
+
+        .footer-title {
+            font-weight: 600;
+            color: #ffc107;
+            margin-bottom: 20px;
+        }
+
+        .footer-icon-img {
+            width: 24px;
+            height: 24px;
+            object-fit: contain;
+            margin-right: 10px;
+            vertical-align: middle;
+        }
+
+        .footer-social li,
+        .footer-contact li {
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+        }
+
+        .footer-logo {
+            max-height: 80px;
+            filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.2));
+        }
+
+        .copyright-text {
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .footer-social a {
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            transition: 0.3s;
+        }
+
+        .footer-social a:hover {
+            color: #ffc107;
+            padding-left: 5px;
+        }
+
+        .back-to-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background-color: #ffc107;
+            color: #243B53;
+            width: 50px;
+            height: 50px;
+            line-height: 50px;
+            text-align: center;
+            border-radius: 5px;
+            transition: 0.3s;
+            z-index: 2000;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .back-to-top:hover {
+            transform: translateY(-5px);
+            background-color: #fff;
+        }
+
+        @media (max-width: 991px) {
+            .logo-custom {
+                height: 70px;
+                position: static;
+                transform: none;
+            }
+
+            .navbar-nav {
+                margin-left: 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar navbar-expand-lg fixed-top navbar-dark navbar-custom">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="index.php">
+                <img src="image/New logo.png" alt="FitTrack Logo" class="logo-custom">
+            </a>
+            <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarCollapse">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarCollapse">
+                <ul class="navbar-nav mr-auto">
+                    <li class="nav-item"><a class="nav-link" href="index.php"><i class="fas fa-home"></i>
+                            หน้าแรก</a></li>
+                    <li class="nav-item dropdown active">
+                        <a class="nav-link dropdown-toggle" href="#" data-toggle="dropdown"><i
+                                class="fas fa-dumbbell"></i> โปรแกรมออกกำลังกาย</a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="easy.php">Easy (ง่าย)</a></li>
+                            <li><a class="dropdown-item" href="medium.php">Medium (ปานกลาง)</a></li>
+                            <li><a class="dropdown-item" href="hard.php">Hard (ยาก)</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item"><a class="nav-link" href="Menu.php"><i class="fas fa-utensils"></i>
+                            เมนูอาหาร</a></li>
+                    <li class="nav-item"><a class="nav-link" href="Contact.php"><i class="fas fa-address-book"></i>
+                            ติดต่อเรา</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <header class="hero-section" data-aos="fade-down" data-aos-duration="1000">
+        <div class="container">
+            <span class="hero-badge">HARD LEVEL</span>
+            <h1 class="hero-title">Hard Workout Program</h1>
+            <p class="hero-subtitle">ก้าวข้ามขีดจำกัดด้วยโปรแกรมฝึกขั้นสูง<br>สำหรับผู้ที่ต้องการความท้าทายสูงสุด</p>
+        </div>
+    </header>
+
+    <div class="container">
+
+        <div class="section-header" data-aos="fade-right">
+            <h3><i class="fas fa-child-reaching" style="color: #243B53;"></i> ท่าส่วนบน (Upper Body)</h3>
+            <div class="section-line"></div>
+        </div>
+
+        <div class="exercise-card" data-aos="fade-up">
+            <div class="row no-gutters h-100">
+                <div class="col-lg-6 col-md-12">
+                    <div class="video-wrapper">
+                        <video controls muted loop>
+                            <source src="Video/19.mp4" type="video/mp4">
+                        </video>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-8">
+                    <div class="content-section">
+                        <h4 class="card-title">1. วิดพื้นมือรูปเพชร (Diamond Push-up)</h4>
+                        <div class="stats-badges">
+                            <span class="badge-pill-custom"><i class="fas fa-redo"></i> 3-4 เซต</span>
+                            <span class="badge-pill-custom"><i class="fas fa-sort-numeric-up"></i> 8-15 ครั้ง</span>
+                        </div>
+                        <p class="desc-text">ท่า Push-up ระดับยาก วางมือเป็นรูปเพชร
+                            <br>เน้นกล้ามเนื้อแขนด้านหลัง และหน้าอกอย่างเข้มข้น</p>
+                        <a href="Video/19.mp4" class="btn-start"><i class="fas fa-play"></i> เริ่มต้นฝึก</a>
+                    </div>
+                </div>
+                <div class="col-lg-2 col-md-4">
+                    <div class="muscle-section">
+                        <span class="muscle-label">โฟกัสกล้ามเนื้อ</span>
+                        <img src="image/hard1.png" alt="Muscle" class="muscle-img">
+                        <span class="muscle-list">อก, ไหล่<br>หลังแขน</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="exercise-card" data-aos="fade-up">
+            <div class="row no-gutters h-100">
+                <div class="col-lg-6 col-md-12">
+                    <div class="video-wrapper">
+                        <video controls muted loop>
+                            <source src="Video/20.mp4" type="video/mp4">
+                        </video>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-8">
+                    <div class="content-section">
+                        <h4 class="card-title">2. ดึงข้อ (Pull / Chin-up)</h4>
+                        <div class="stats-badges">
+                            <span class="badge-pill-custom"><i class="fas fa-redo"></i> 3-5 เซต</span>
+                            <span class="badge-pill-custom"><i class="fas fa-sort-numeric-up"></i> 6-12 ครั้ง</span>
+                        </div>
+                        <p class="desc-text">ใช้น้ำหนักตัวในการดึงขึ้น เสริมสร้างกล้ามเนื้อ<br>หลัง แขน และหัวไหล่
+                            เพิ่มความแข็งแรงส่วนบนอย่างมาก</p>
+                        <a href="Video/20.mp4" class="btn-start"><i class="fas fa-play"></i> เริ่มต้นฝึก</a>
+                    </div>
+                </div>
+                <div class="col-lg-2 col-md-4">
+                    <div class="muscle-section">
+                        <span class="muscle-label">โฟกัสกล้ามเนื้อ</span>
+                        <img src="image/hard2.png" alt="Muscle" class="muscle-img">
+                        <span class="muscle-list">หัวไหล่<br>ข้อต่อ</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="exercise-card" data-aos="fade-up">
+            <div class="row no-gutters h-100">
+                <div class="col-lg-6 col-md-12">
+                    <div class="video-wrapper">
+                        <video controls muted loop>
+                            <source src="Video/21.mp4" type="video/mp4">
+                        </video>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-8">
+                    <div class="content-section">
+                        <h4 class="card-title">3. ดันพื้นแบบไพค์ <br>(Pike Push-up)</h4>
+                        <div class="stats-badges">
+                            <span class="badge-pill-custom"><i class="fas fa-redo"></i> 3-4 เซต</span>
+                            <span class="badge-pill-custom"><i class="fas fa-sort-numeric-up"></i> 8-20 ครั้ง</span>
+                        </div>
+                        <p class="desc-text">เน้นกล้ามเนื้อหัวไหล่ และแขนใช้แกนกลางช่วยพยุง
+                            พัฒนาการควบคุมร่างกายและความแข็งแรงโดยรวม</p>
+                        <a href="Video/21.mp4" class="btn-start"><i class="fas fa-play"></i> เริ่มต้นฝึก</a>
+                    </div>
+                </div>
+                <div class="col-lg-2 col-md-4">
+                    <div class="muscle-section">
+                        <span class="muscle-label">โฟกัสกล้ามเนื้อ</span>
+                        <img src="image/hard3.png" alt="Muscle" class="muscle-img">
+                        <span class="muscle-list">หัวไหล่<br>แกนกลาง</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section-header" data-aos="fade-right">
+            <h3><i class="fas fa-running" style="color: #243B53;"></i> ท่าส่วนล่าง (Lower Body)</h3>
+            <div class="section-line"></div>
+        </div>
+
+        <div class="exercise-card" data-aos="fade-up">
+            <div class="row no-gutters h-100">
+                <div class="col-lg-6 col-md-12">
+                    <div class="video-wrapper">
+                        <video controls muted loop>
+                            <source src="Video/22.mp4" type="video/mp4">
+                        </video>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-8">
+                    <div class="content-section">
+                        <h4 class="card-title">4. สควอทกระโดด <br>(Jump Squat)</h4>
+                        <div class="stats-badges">
+                            <span class="badge-pill-custom"><i class="fas fa-redo"></i> 3-4 เซต</span>
+                            <span class="badge-pill-custom"><i class="fas fa-sort-numeric-up"></i> 12-20 ครั้ง</span>
+                        </div>
+                        <p class="desc-text">เพิ่มพลังระเบิดของกล้ามเนื้อขา และกระตุ้นระบบหัวใจและหลอดเลือด</p>
+                        <a href="Video/22.mp4" class="btn-start"><i class="fas fa-play"></i> เริ่มต้นฝึก</a>
+                    </div>
+                </div>
+                <div class="col-lg-2 col-md-4">
+                    <div class="muscle-section">
+                        <span class="muscle-label">โฟกัสกล้ามเนื้อ</span>
+                        <img src="image/hard4.png" alt="Muscle" class="muscle-img">
+                        <span class="muscle-list">ต้นขา<br>สะโพก</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="exercise-card" data-aos="fade-up">
+            <div class="row no-gutters h-100">
+                <div class="col-lg-6 col-md-12">
+                    <div class="video-wrapper">
+                        <video controls muted loop>
+                            <source src="Video/23.mp4" type="video/mp4">
+                        </video>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-8">
+                    <div class="content-section">
+                        <h4 class="card-title">5. สควอทแยกขาแบบบัลแกเรีย (Bulgarian Split Squat)</h4>
+                        <div class="stats-badges">
+                            <span class="badge-pill-custom"><i class="fas fa-redo"></i> 3-4 เซต</span>
+                            <span class="badge-pill-custom"><i class="fas fa-sort-numeric-up"></i> 10-15
+                                ครั้ง/ข้าง</span>
+                        </div>
+                        <p class="desc-text">เสริมสร้างกล้ามเนื้อขาแต่ละข้างอย่างเข้มข้นและช่วยเพิ่มการทรงตัว</p>
+                        <a href="Video/23.mp4" class="btn-start"><i class="fas fa-play"></i> เริ่มต้นฝึก</a>
+                    </div>
+                </div>
+                <div class="col-lg-2 col-md-4">
+                    <div class="muscle-section">
+                        <span class="muscle-label">โฟกัสกล้ามเนื้อ</span>
+                        <img src="image/hard5.png" alt="Muscle" class="muscle-img">
+                        <span class="muscle-list">สะโพก<br>ต้นขา</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="exercise-card" data-aos="fade-up">
+            <div class="row no-gutters h-100">
+                <div class="col-lg-6 col-md-12">
+                    <div class="video-wrapper">
+                        <video controls muted loop>
+                            <source src="Video/24.mp4" type="video/mp4">
+                        </video>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-8">
+                    <div class="content-section">
+                        <h4 class="card-title">6. สควอทขาเดียว <br>(Pistol Squat)</h4>
+                        <div class="stats-badges">
+                            <span class="badge-pill-custom"><i class="fas fa-redo"></i> 3 เซต</span>
+                            <span class="badge-pill-custom"><i class="fas fa-clock"></i> 15-30 วินาที/ข้าง</span>
+                        </div>
+                        <p class="desc-text">ต้องใช้ความแข็งแรง และการควบคุมร่างกายสูง ช่วยพัฒนากล้ามเนื้อขาแบบเฉพาะข้าง
+                        </p>
+                        <a href="Video/24.mp4" class="btn-start"><i class="fas fa-play"></i> เริ่มต้นฝึก</a>
+                    </div>
+                </div>
+                <div class="col-lg-2 col-md-4">
+                    <div class="muscle-section">
+                        <span class="muscle-label">โฟกัสกล้ามเนื้อ</span>
+                        <img src="image/hard6.png" alt="Muscle" class="muscle-img">
+                        <span class="muscle-list">น่อง</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section-header" data-aos="fade-right">
+            <h3><i class="fas fa-heartbeat" style="color: #243B53;"></i> ท่าทั้งตัว (Full Body)</h3>
+            <div class="section-line"></div>
+        </div>
+
+        <div class="exercise-card" data-aos="fade-up">
+            <div class="row no-gutters h-100">
+                <div class="col-lg-6 col-md-12">
+                    <div class="video-wrapper">
+                        <video controls muted loop>
+                            <source src="Video/25.mp4" type="video/mp4">
+                        </video>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-8">
+                    <div class="content-section">
+                        <h4 class="card-title">7. เบอร์พีกระโดด (Burpee Jump)</h4>
+                        <div class="stats-badges">
+                            <span class="badge-pill-custom"><i class="fas fa-redo"></i> 4-6 รอบ</span>
+                            <span class="badge-pill-custom"><i class="fas fa-clock"></i> 45 วินาที</span>
+                        </div>
+                        <p class="desc-text">เพิ่มสมรรถภาพทางกายโดยรวม และความทนทานของร่างกาย เป็นการ Cardio ขั้นสูง</p>
+                        <a href="Video/25.mp4" class="btn-start"><i class="fas fa-play"></i> เริ่มต้นฝึก</a>
+                    </div>
+                </div>
+                <div class="col-lg-2 col-md-4">
+                    <div class="muscle-section">
+                        <span class="muscle-label">โฟกัสกล้ามเนื้อ</span>
+                        <img src="image/hard7.png" alt="Muscle" class="muscle-img">
+                        <span class="muscle-list">หัวใจ, ขา<br>ทั้งตัว</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="exercise-card" data-aos="fade-up">
+            <div class="row no-gutters h-100">
+                <div class="col-lg-6 col-md-12">
+                    <div class="video-wrapper">
+                        <video controls muted loop>
+                            <source src="Video/26.mp4" type="video/mp4">
+                        </video>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-8">
+                    <div class="content-section">
+                        <h4 class="card-title">8. ลันจ์กระโดด (Jump Lunge)</h4>
+                        <div class="stats-badges">
+                            <span class="badge-pill-custom"><i class="fas fa-redo"></i> 3-4 เซต</span>
+                            <span class="badge-pill-custom"><i class="fas fa-sort-numeric-up"></i> 10-15
+                                ครั้ง/ข้าง</span>
+                        </div>
+                        <p class="desc-text">พัฒนากำลังขา ความคล่องตัว และการทรงตัวด้วยการเคลื่อนไหวที่รวดเร็ว</p>
+                        <a href="Video/26.mp4" class="btn-start"><i class="fas fa-play"></i> เริ่มต้นฝึก</a>
+                    </div>
+                </div>
+                <div class="col-lg-2 col-md-4">
+                    <div class="muscle-section">
+                        <span class="muscle-label">โฟกัสกล้ามเนื้อ</span>
+                        <img src="image/hard8.png" alt="Muscle" class="muscle-img">
+                        <span class="muscle-list">ทั้งตัว<br>(อก, แขน, ขา)</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="exercise-card" data-aos="fade-up">
+            <div class="row no-gutters h-100">
+                <div class="col-lg-6 col-md-12">
+                    <div class="video-wrapper">
+                        <video controls muted loop>
+                            <source src="Video/27.mp4" type="video/mp4">
+                        </video>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-8">
+                    <div class="content-section">
+                        <h4 class="card-title">9. แพลงก์กระโดดแยกขา (Plank Jack)</h4>
+                        <div class="stats-badges">
+                            <span class="badge-pill-custom"><i class="fas fa-redo"></i> 3 เซต</span>
+                            <span class="badge-pill-custom"><i class="fas fa-clock"></i> 30-45 วินาที</span>
+                        </div>
+                        <p class="desc-text">เสริมสร้างกล้ามเนื้อแกนกลางควบคู่กับการพัฒนาระบบหัวใจ และหลอดเลือด</p>
+                        <a href="Video/27.mp4" class="btn-start"><i class="fas fa-play"></i> เริ่มต้นฝึก</a>
+                    </div>
+                </div>
+                <div class="col-lg-2 col-md-4">
+                    <div class="muscle-section">
+                        <span class="muscle-label">โฟกัสกล้ามเนื้อ</span>
+                        <img src="image/hard9.png" alt="Muscle" class="muscle-img">
+                        <span class="muscle-list">หลัง, ท้อง<br>ก้น</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <footer class="footer-custom">
+        <div class="container">
+            <div class="row py-5">
+                <div class="col-md-4 mb-4">
+                    <h5 class="footer-title">ติดตาม FitTrack ได้ที่</h5>
+                    <ul class="list-unstyled footer-social mt-3">
+                        <li>
+                            <a href="#"><img src="icon/facebook.png" class="footer-icon-img" alt="Facebook"> FitTrack
+                                Official</a>
+                        </li>
+                        <li>
+                            <a href="#"><img src="icon/instagram.png" class="footer-icon-img" alt="Instagram">
+                                fittrack_official</a>
+                        </li>
+                        <li>
+                            <a href="#"><img src="icon/tiktok.png" class="footer-icon-img" alt="TikTok"> FitTrack
+                                TikTok</a>
+                        </li>
+                    </ul>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <h5 class="footer-title">ติดต่อเรา</h5>
+                    <ul class="list-unstyled footer-contact mt-3">
+                        <li><img src="icon/google-maps.png" class="footer-icon-img"> กรุงเทพมหานคร, ประเทศไทย</li>
+                        <li><img src="icon/telephone-call.png" class="footer-icon-img"> 08-1234-5678</li>
+                        <li><img src="icon/envelope.png" class="footer-icon-img"> contact@fittrack</li>
+                        <li><img src="icon/line.png" class="footer-icon-img"> @fittrack</li>
+                    </ul>
+                </div>
+                <div class="col-md-4 mb-4 text-center">
+                    <img src="image/New logo.png" alt="FitTrack Logo" class="footer-logo">
+                    <p class="copyright-text">© 2026 FitTrack</p>
+                    <a href="#" class="back-to-top"><i class="fas fa-chevron-up"></i></a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script>
+        // Init AOS Animation
+        AOS.init({
+            duration: 800,
+            once: true,
+            offset: 100
+        });
+
+        // Back to Top Script
+        $(document).ready(function() {
+        $(window).scroll(function() {
+            if ($(this).scrollTop() > 100) {
+                $('.back-to-top').fadeIn();
+            } else {
+                $('.back-to-top').fadeOut();
+            }
+        });
+        $('.back-to-top').click(function() {
+            $('html, body').animate({
+                scrollTop: 0
+            }, 800);
+            return false;
+        });
+    });
+    </script>
+    
+</body>
+
+</html>
